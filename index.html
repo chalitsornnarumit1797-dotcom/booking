@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mee Thong Group Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap');
+        body { font-family: 'Kanit', sans-serif; background-color: #f1f5f9; }
+        .tab-active { border-bottom: 4px solid #2563eb; color: #2563eb; font-weight: 600; }
+        .copy-toast { visibility: hidden; min-width: 200px; margin-left: -100px; background-color: #1e293b; color: #fff; text-align: center; border-radius: 50px; padding: 12px 24px; position: fixed; z-index: 100; left: 50%; bottom: 30px; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+        .copy-toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body class="p-4 md:p-6">
+
+    <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-700 to-indigo-800 p-8 text-white">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight">Apartment Management</h1>
+                    <p class="text-blue-100 opacity-80 mt-1">ระบบสร้างข้อความและจัดการการจองอัตโนมัติ</p>
+                </div>
+                <div class="bg-white/10 px-4 py-2 rounded-full backdrop-blur-md border border-white/20">
+                    <span id="current-building-display" class="font-semibold text-lg">มีทอง เรสซิเด้นท์</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex border-b bg-gray-50">
+            <button onclick="switchTab('generator')" id="tab-gen" class="flex-1 py-5 text-center font-medium tab-active transition-all duration-300">
+                <i class="fa-solid fa-wand-magic-sparkles mr-2"></i> สร้างข้อความ
+            </button>
+            <button onclick="switchTab('building')" id="tab-build" class="flex-1 py-5 text-center font-medium text-gray-500 hover:text-blue-600 transition-all duration-300 border-l border-r">
+                <i class="fa-solid fa-list-check mr-2"></i> ข้อมูลตึกทั้งหมด
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="p-4 md:p-8">
+            
+            <!-- 1. Booking Generator Section -->
+            <div id="section-generator" class="space-y-8">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Left Column: Settings -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 shadow-sm">
+                            <h2 class="font-bold text-gray-800 text-lg mb-4 flex items-center">
+                                <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm mr-2">1</span>
+                                เลือกอพาร์ทเม้นท์
+                            </h2>
+                            <select id="buildingSelect" onchange="updateAll()" class="w-full p-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 outline-none transition-colors font-medium">
+                                <option value="meethong">1. มีทอง เรสซิเด้นท์</option>
+                                <option value="mangmee">2. บ้านมั่งมีทวีสุข</option>
+                                <option value="meesap">3. บ้านมีทรัพย์</option>
+                                <option value="khunluang">4. บ้านคุณหลวง</option>
+                                <option value="mytree">5. บ้านมายทรี 48</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200 shadow-sm">
+                            <h2 class="font-bold text-gray-800 text-lg mb-4 flex items-center">
+                                <span class="bg-blue-600 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm mr-2">2</span>
+                                ข้อมูลลูกค้า
+                            </h2>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">ชื่อลูกค้า</label>
+                                    <input type="text" id="custName" oninput="updateAll()" placeholder="เช่น คุณไอซ์" class="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">เลขห้อง</label>
+                                        <input type="text" id="roomNo" oninput="updateAll()" placeholder="304" class="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">เบอร์โทร</label>
+                                        <input type="text" id="custPhone" oninput="updateAll()" placeholder="062-xxxxxxx" class="w-full p-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">วันเข้าพัก</label>
+                                    <input type="date" id="moveInDate" oninput="updateAll()" class="w-full p-3 border border-gray-200 rounded-xl outline-none">
+                                </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">ยอดมัดจำ (บาท)</label>
+                                    <input type="number" id="deposit" oninput="updateAll()" value="5000" class="w-full p-3 border border-gray-200 rounded-xl text-blue-600 font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Outputs -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-bold text-gray-800 text-xl flex items-center">
+                                <i class="fa-brands fa-line text-green-500 mr-2 text-2xl"></i> ข้อความสำหรับส่ง LINE
+                            </h2>
+                            <div class="text-sm text-gray-400 italic font-light">* ก๊อปปี้ไปส่งตามสเต็ปได้เลย</div>
+                        </div>
+
+                        <!-- Accordion/Blocks for Messages -->
+                        <div class="space-y-4">
+                            <!-- Step 0: Building Info -->
+                            <div class="bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                <div class="bg-gray-100 px-5 py-3 flex justify-between items-center">
+                                    <span class="text-sm font-bold text-gray-600">สเต็ป 0: ข้อมูลตึก (ส่งหลังตอบคำถาม)</span>
+                                    <button onclick="copyToClipboard('msg0')" class="bg-blue-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-blue-700 transition">คัดลอก</button>
+                                </div>
+                                <pre id="msg0" class="p-5 whitespace-pre-wrap text-sm text-gray-700 font-sans leading-relaxed"></pre>
+                            </div>
+
+                            <!-- Step 1: Request Deposit -->
+                            <div class="bg-white border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                <div class="bg-orange-50 px-5 py-3 flex justify-between items-center">
+                                    <span class="text-sm font-bold text-orange-600">สเต็ป 1: แจ้งโอนมัดจำ</span>
+                                    <button onclick="copyToClipboard('msg1')" class="bg-orange-500 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-orange-600 transition">คัดลอก</button>
+                                </div>
+                                <pre id="msg1" class="p-5 whitespace-pre-wrap text-sm text-gray-700 font-sans leading-relaxed"></pre>
+                            </div>
+
+                            <!-- Step 2: Confirm & Preparation -->
+                            <div class="bg-white border-2 border-green-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                                <div class="bg-green-50 px-5 py-3 flex justify-between items-center border-b border-green-200">
+                                    <span class="text-sm font-bold text-green-700">สเต็ป 2: ยืนยันจอง + สรุปสิ่งที่ต้องเตรียม</span>
+                                    <button onclick="copyToClipboard('msg2')" class="bg-green-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-green-700 transition">คัดลอก</button>
+                                </div>
+                                <pre id="msg2" class="p-5 whitespace-pre-wrap text-sm text-gray-700 font-sans leading-relaxed font-semibold"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Building List Section -->
+            <div id="section-building" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="building-grid">
+                    <!-- Cards will be injected here -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="copy-toast">คัดลอกแล้ว! ✨</div>
+
+    <script>
+        const buildings = {
+            meethong: {
+                name: "มีทอง เรสซิเด้นท์",
+                location: "เพชรเกษม 48 แยก 20",
+                rent: 4900,
+                normalRent: 6500,
+                insurance: 10000,
+                bank: "กรุงไทย",
+                accountNo: "0170460479",
+                accountName: "บริษัท ม.ทวีทอง จำกัด",
+                contract: 6,
+                petRule: "เลี้ยงแมว ได้ 1 ตัว ตาม กทม เท่านั้นค่ะ ต้องลงทะเบียนแล้วน้า",
+                water: 20,
+                waterMin: 100,
+                elec: 7,
+                rules: ["ฟรี ที่จอดรถมอเตอร์ไซค์ คันที่1 (คันที่2 เพิ่ม 100.-)", "ไม่มีที่จอดรถยนต์", "ไม่อนุญาตให้นำเครื่องซักผ้ามาเอง", "รับอายุ 18-45 ปี / พักไม่เกิน 2 ท่าน"]
+            },
+            mangmee: {
+                name: "บ้านมั่งมีทวีสุข",
+                location: "ซอยท่าดินแดง 16 (เลี้ยวซ้าย ตึกสีครีม)",
+                rent: 5900,
+                normalRent: 6900,
+                insurance: 10000,
+                bank: "กสิกร",
+                accountNo: "051-1-88802-6",
+                accountName: "นายชวนันท์ สุขพรชัยรัก",
+                contract: 12,
+                petRule: "ไม่อนุญาตให้เลี้ยงสัตว์",
+                water: 20,
+                waterMin: 100,
+                elec: 8,
+                rules: ["ฟรี ที่จอดรถมอเตอร์ไซค์ คันที่1 (คันที่2 เพิ่ม 200.-)", "ไม่มีที่จอดรถยนต์ (ต้องหาจอดซอยท่าดินแดง 18)", "รับอายุ 18-45 ปี / พักไม่เกิน 2 ท่าน"]
+            },
+            meesap: {
+                name: "บ้านมีทรัพย์",
+                location: "อพาร์ทเมนท์บ้านมีทรัพย์",
+                rent: 4800,
+                normalRent: 4800,
+                insurance: 9600,
+                bank: "อาคารสงเคราะห์",
+                accountNo: "206-1-1000754-2",
+                accountName: "CHAWANAN SUKPORNCHAIRAK",
+                contract: 6,
+                petRule: "ไม่อนุญาตให้เลี้ยงสัตว์",
+                water: 20,
+                waterMin: 100,
+                elec: 7,
+                rules: ["มีที่จอดมอเตอร์ไซค์", "มีเครื่องซักผ้าหยอดเหรียญ", "ไม่รับ walk-in รบกวนนัดล่วงหน้า"]
+            },
+            khunluang: {
+                name: "บ้านคุณหลวง",
+                location: "อพาร์ทเมนท์บ้านคุณหลวง",
+                rent: 4500,
+                normalRent: 4500,
+                insurance: 6000,
+                bank: "ออมสิน",
+                accountNo: "020-2-2690349-8",
+                accountName: "นายชวนันท์ สุขพรชัยรัก",
+                contract: 6,
+                petRule: "ไม่อนุญาตให้เลี้ยงสัตว์",
+                water: 20,
+                waterMin: 100,
+                elec: 8,
+                rules: ["ค่าจอดมอเตอร์ไซค์เดือนละ 300 บาท", "มีเครื่องซักผ้าหยอดเหรียญ", "ไม่รับ walk-in รบกวนนัดล่วงหน้า"]
+            },
+            mytree: {
+                name: "บ้านมายทรี 48",
+                location: "เพชรเกษม 48 แยก 20",
+                rent: 4000,
+                normalRent: 5900,
+                insurance: 8000,
+                bank: "ไทยพาณิชย์",
+                accountNo: "039-232971-2",
+                accountName: "บริษัทมายทรี",
+                contract: 6,
+                petRule: "ไม่อนุญาตให้เลี้ยงสัตว์",
+                water: 20,
+                waterMin: 100,
+                elec: 7,
+                rules: ["ฟรี ที่จอดมอเตอร์ไซค์ คันที่1 (คันที่2 เพิ่ม 100.-)", "ไม่มีที่จอดรถยนต์", "ไม่อนุญาตให้ติดเครื่องซักผ้าเอง", "รับอายุ 18-45 ปี / พักไม่เกิน 2 ท่าน"]
+            }
+        };
+
+        function switchTab(tab) {
+            document.getElementById('section-generator').classList.toggle('hidden', tab !== 'generator');
+            document.getElementById('section-building').classList.toggle('hidden', tab !== 'building');
+            document.getElementById('tab-gen').className = tab === 'generator' ? 'flex-1 py-5 text-center font-medium tab-active transition-all' : 'flex-1 py-5 text-center font-medium text-gray-500 hover:text-blue-600 transition-all border-l border-r';
+            document.getElementById('tab-build').className = tab === 'building' ? 'flex-1 py-5 text-center font-medium tab-active transition-all border-l border-r' : 'flex-1 py-5 text-center font-medium text-gray-500 hover:text-blue-600 transition-all border-l border-r';
+            if(tab === 'building') renderBuildingGrid();
+        }
+
+        function renderBuildingGrid() {
+            const grid = document.getElementById('building-grid');
+            grid.innerHTML = '';
+            Object.keys(buildings).forEach(key => {
+                const b = buildings[key];
+                grid.innerHTML += `
+                    <div class="bg-white p-6 rounded-2xl border hover:border-blue-300 shadow-sm hover:shadow-md transition-all">
+                        <h3 class="font-bold text-blue-800 text-lg border-b pb-2 mb-3">${b.name}</h3>
+                        <div class="space-y-1 text-sm text-gray-600">
+                            <p>💰 ค่าเช่าพิเศษ: <span class="text-green-600 font-bold">${b.rent.toLocaleString()}.-</span></p>
+                            <p>🛡️ เงินประกัน: ${b.insurance.toLocaleString()}.-</p>
+                            <p>🏦 บัญชี: ${b.bank}</p>
+                            <p>📋 สัญญา: ${b.contract} เดือน</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function formatDate(dateStr) {
+            if(!dateStr) return "(รอแจ้งวันที่)";
+            const d = new Date(dateStr);
+            const months = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+            const days = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+            return `${days[d.getDay()]}ที่ ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear() + 543}`;
+        }
+
+        function updateAll() {
+            const bKey = document.getElementById('buildingSelect').value;
+            const b = buildings[bKey];
+            const name = document.getElementById('custName').value || "คุณลูกค้า";
+            const room = document.getElementById('roomNo').value || "(เลขห้อง)";
+            const phone = document.getElementById('custPhone').value || "(เบอร์โทรศัพท์)";
+            const moveIn = formatDate(document.getElementById('moveInDate').value);
+            const dep = parseInt(document.getElementById('deposit').value) || 0;
+
+            document.getElementById('current-building-display').innerText = b.name;
+
+            const total = b.rent + b.insurance;
+            const remain = total - dep;
+
+            // --- MSG 0: BUILDING INFO ---
+            let infoMsg = `${b.name}\n${b.location}\n\n** ราคาห้องพักพร้อมเฟอร์นิเจอร์\nราคาปกติ ${b.normalRent.toLocaleString()} บาท ต่อเดือน\n\n+++++++พิเศษ++++++\nสำหรับลูกค้าทำสัญญา ${b.contract} เดือนขึ้นไป\nราคา ${b.rent.toLocaleString()} บาท ต่อเดือน\n\n${b.petRule}\n\nเงินประกัน ${b.insurance.toLocaleString()} บาท ล่วงหน้า 1 เดือน รวมเข้าอยู่ ${total.toLocaleString()} บาท\n\n(water)ค่าน้ำ หน่วยละ ${b.water} บาท ขั้นต่ำ ${b.waterMin} บาท\n(electric)ค่าไฟ หน่วยละ ${b.elec} บาท ไม่มีขั้นต่ำ\n\nฟรี!!! 💻WiFi และ 📺เคเบิ้ลทีวี\n\n${b.rules.join('\n')}\n\nรบกวนนัดชมห้องล่วงหน้าเท่านั้นค่ะ`;
+            document.getElementById('msg0').innerText = infoMsg;
+
+            // --- MSG 1: DEPOSIT ---
+            document.getElementById('msg1').innerText = `🏠 จองห้องพัก : ${b.name} (ห้อง ${room})\nเพื่อให้การจองสมบูรณ์ รบกวน ${name} โอนมัดจำจองไว้ก่อนนะคะ\n\n💰 ยอดมัดจำ: ${dep.toLocaleString()} บาท\n(ยอดนี้จะนำไปหักลบกับค่าใช้จ่ายวันเข้าพักค่ะ)\n\n🏦 ช่องทางการโอนเงิน\nธนาคาร: ${b.bank}\nเลขบัญชี: ${b.accountNo}\nชื่อบัญชี: ${b.accountName}\n\nรบกวนส่งสลิปยืนยันเพื่อล็อคห้องพักให้ทันทีนะคะ 🙏✨`;
+
+            // --- MSG 2: CONFIRM & BALANCE ---
+            document.getElementById('msg2').innerText = `✅ ยืนยันการจองเรียบร้อยค่ะ\n${b.name} ห้อง ${room}\n\n👤 คุณ ${name} | ${phone}\n📅 เข้าพัก: ${moveIn} (รอแจ้งเวลา)\n\n💰 สรุปยอดวันเข้าพัก\n• ยอดรวมทั้งหมด: ${total.toLocaleString()} บาท\n• ชำระมัดจำแล้ว: ${dep.toLocaleString()} บาท\n• ยอดคงเหลือโอนเพิ่ม: ${remain.toLocaleString()} บาท\n\n📋 สิ่งที่ต้องเตรียม\n1. สำเนาบัตรประชาชน\n2. ยอดโอนส่วนที่เหลือ ${remain.toLocaleString()} บาท\n\nโอนยอดส่วนที่เหลือเข้าบัญชีเดิมได้เลยค่ะ 👇\n🏦 ธ.${b.bank}: ${b.accountNo} ${b.accountName}\n\n🗓️ ก่อนถึงวันเข้าพัก รบกวนแจ้งเวลาที่สะดวกล่วงหน้า 1 วันนะคะ 🥰\n\nมีอะไรสอบถามเพิ่มเติม ทักมาได้ตลอดเลยนะคะ💬🏠✨\n\n⚠️ หมายเหตุ: ${b.petRule.includes('ไม่อนุญาต') ? b.petRule : 'หากนำสัตว์เลี้ยงเข้าในอนาคต แจ้งแอดมินก่อนนะคะ 🐾'}`;
+        }
+
+        function copyToClipboard(id) {
+            const text = document.getElementById(id).innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            const toast = document.getElementById("toast");
+            toast.className = "copy-toast show";
+            setTimeout(() => { toast.className = "copy-toast"; }, 3000);
+        }
+
+        window.onload = updateAll;
+    </script>
+</body>
+</html>
